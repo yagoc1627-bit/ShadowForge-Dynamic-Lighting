@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -20,17 +20,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Restore fragmented source files
-        run: python .upload/restore.py
-      - name: Commit restored project sources
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json pnpm-lock.yaml public/manifest.json public/door.svg public/light.svg public/wall.svg src/controls-integration.md src/controls.ts src/geometry.d.ts src/geometry.js src/main.ts src/style.css src/sync.d.ts src/sync.js src/vision-core.d.ts src/vision-core.js src/vision-integration.md src/vision.ts tests/geometry.test.mjs tests/sync.test.mjs tests/vision.test.mjs
-          if ! git diff --cached --quiet; then
-            git commit -m "Restore uploaded ShadowForge source"
-            git push origin HEAD:main
-          fi
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
@@ -45,19 +34,19 @@ jobs:
       # Vite transpiles TypeScript; tsc currently blocks the build on HTMLElement.checked types in src/main.ts.
       - name: Build
         run: pnpm exec vite build
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Checkout Pages branch
+        uses: actions/checkout@v4
         with:
-          path: ./dist
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          ref: gh-pages
+          path: pages
+      - name: Publish generated site without removing existing files
+        run: |
+          cp -a dist/. pages/
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Deploy ShadowForge website"
+            git push origin HEAD:gh-pages
+          fi
