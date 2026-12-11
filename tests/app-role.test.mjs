@@ -32,17 +32,17 @@ test("explicit hosted URL is normalized and routed into the popover", () => {
   assert.equal(url.href, "https://example.test/ext/index.html?shadowforge=popover");
 });
 
-test("simulated background and popover boots run only their own initializer", async () => {
+test("persistent modes and scene services boot only in background; popover stays UI-only", async () => {
   const effects = [];
   const handlers = {
-    background: async () => { effects.push("context-menu"); },
-    popover: async () => { effects.push("modes-and-scene-listeners"); }
+    background: async () => { effects.push("context-menu", "persistent-modes", "scene-sync"); },
+    popover: async () => { effects.push("interactive-ui"); }
   };
 
   await routeShadowForgeApp("", handlers);
-  assert.deepEqual(effects, ["context-menu"]);
+  assert.deepEqual(effects, ["context-menu", "persistent-modes", "scene-sync"]);
   effects.length = 0;
 
   await routeShadowForgeApp("?shadowforge=popover", handlers);
-  assert.deepEqual(effects, ["modes-and-scene-listeners"]);
+  assert.deepEqual(effects, ["interactive-ui"]);
 });
