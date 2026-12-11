@@ -2,12 +2,12 @@
   "name": "ShadowForge — Dynamic Lighting",
   "version": "0.1.0",
   "manifest_version": 1,
-  "description": "Iluminação dinâmica, visão, paredes e portas para Owlbear Rodeo.",
+  "description": "Protótipo experimental de iluminação, portas e barreiras para Owlbear Rodeo.",
   "author": "ShadowForge Community Project",
   "action": {
     "title": "ShadowForge",
-    "icon": "/icon.svg",
-    "popover": "/index.html",
+    "icon": "https://yagoc1627-bit.github.io/ShadowForge-Dynamic-Lighting/icon.svg",
+    "popover": "https://yagoc1627-bit.github.io/ShadowForge-Dynamic-Lighting/index.html",
     "width": 420,
     "height": 640
   }
