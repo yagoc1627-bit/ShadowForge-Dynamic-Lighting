@@ -209,6 +209,8 @@ footer {
 #status { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
 
 :focus-visible { outline: 2px solid var(--copper-bright); outline-offset: 2px; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+[role="tab"]:focus-visible { z-index: 1; }
 @media (min-width: 420px) {
   header { padding-right: 18px; padding-left: 18px; }
   main { padding-right: 18px; padding-left: 18px; }
