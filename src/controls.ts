@@ -1,4 +1,5 @@
 import OBR, { type ContextMenuContext } from "@owlbear-rodeo/sdk";
+import { createShadowForgePopoverUrl } from "./app-role.js";
 
 const CONTEXT_MENU_ID = "io.shadowforge.dynamic-lighting/door-controls";
 const POPOVER_ID = "io.shadowforge.dynamic-lighting/door-controls-popover";
@@ -12,27 +13,24 @@ const POPOVER_ID = "io.shadowforge.dynamic-lighting/door-controls-popover";
  * at a nonstandard URL; otherwise the current extension document URL is used.
  */
 export async function registerShadowForgeControls(extensionUrl?: string): Promise<void> {
-  const pageUrl = new URL(extensionUrl ?? window.location.href, window.location.href);
-  pageUrl.search = "";
-  pageUrl.hash = "";
-
+  const pageUrl = createShadowForgePopoverUrl(extensionUrl, window.location.href);
   const iconUrl = new URL("./door.svg", pageUrl).toString();
 
   await OBR.contextMenu.create({
     id: CONTEXT_MENU_ID,
     icons: [{
       icon: iconUrl,
-      label: "Portas ShadowForge",
+      label: "Controles ShadowForge",
       filter: {
         min: 1,
-        roles: ["GM"],
+        roles: ["GM", "PLAYER"],
         every: [{ key: "layer", value: "CHARACTER" }]
       }
     }],
     onClick: (context: ContextMenuContext, elementId: string) => {
-      // Fail closed if the menu event is stale or the selected element is not
-      // actually a token. The documented SDK item model exposes `layer`.
-      if (!context.items.some(item => item.id === elementId && item.layer === "CHARACTER")) return;
+      // elementId identifies the clicked menu button, not a selected item.
+      // Check the selected tokens independently and use the button as anchor.
+      if (!context.items.some(item => item.layer === "CHARACTER")) return;
 
       void OBR.popover.open({
         id: POPOVER_ID,
