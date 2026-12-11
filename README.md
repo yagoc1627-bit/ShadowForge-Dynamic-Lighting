@@ -1,22 +1,24 @@
 # ShadowForge — Dynamic Lighting for Owlbear Rodeo
 
-Projeto inicial de extensão para Owlbear Rodeo 2, com interface em português.
+Extensão experimental em português para Owlbear Rodeo 2.
+
+## Instalação
+
+Quando o GitHub Pages concluir a publicação, adicione este manifesto ao seu perfil do Owlbear Rodeo:
+
+`https://yagoc1627-bit.github.io/ShadowForge-Dynamic-Lighting/manifest.json`
 
 ## Estado atual
 
-Este repositório contém um protótipo técnico, não uma versão final validada.
-
-- Painel com abas para luzes, portas, paredes e visão.
-- Integração inicial com itens Light e Wall do SDK/Dynamic Fog.
-- Metadados de sala para configurações compartilhadas.
-- Controles iniciais de portas e barreiras.
+Esta versão é um protótipo técnico. Inclui painel de luzes, portas comuns/secretas, barreiras e configuração inicial de visão. Ainda não é uma implementação completa de iluminação dinâmica.
 
 ## Limitações conhecidas
 
-- Cor e animação de luzes ainda não estão implementadas no renderizador.
-- A visão por token ainda é armazenada como configuração e precisa de integração completa.
-- Desenho visual de paredes e portas por clique/arraste ainda não foi implementado.
-- Multiplayer e permissões precisam de testes em salas reais.
+- Cor e tremulação estão na interface, mas não são renderizadas pelo item Light nativo do SDK.
+- A visão por token ainda não aplica automaticamente o alcance salvo ao sistema de visão do Owlbear.
+- Paredes e portas são cadastradas por coordenadas; desenho direto no mapa ainda não está implementado.
+- A regra de bloqueio de movimento não representa colisão física de tokens.
+- Multiplayer, permissões e build precisam de validação em salas reais.
 
 ## Desenvolvimento
 
@@ -28,6 +30,6 @@ npm run dev
 npm run build
 ```
 
-O build deve ser publicado em HTTPS e o manifesto `manifest.json` precisa apontar para a aplicação hospedada.
+O GitHub Actions publica automaticamente a pasta `dist` no GitHub Pages após cada envio para `main`.
 
-Consulte o código e valide as APIs com a documentação oficial do Owlbear Rodeo antes de usar em uma campanha. Contribuições e testes são bem-vindos.
+Consulte a documentação oficial do [Owlbear Rodeo SDK](https://docs.owlbear.rodeo/extensions/) antes de ampliar a integração.
