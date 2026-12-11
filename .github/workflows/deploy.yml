@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       # Vite transpiles TypeScript; tsc currently blocks the build on HTMLElement.checked types in src/main.ts.
+      # Apply the versioned panel patch before building the Pages artifact.
+      - name: Apply experimental panel fix
+        run: cat .shadowforge-patches/panel-*.b64 | base64 --decode | git apply
       - name: Build
         run: pnpm exec vite build
       - name: Setup Pages
