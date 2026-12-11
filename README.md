@@ -1,24 +1,33 @@
 # ShadowForge — Dynamic Lighting for Owlbear Rodeo
 
-Extensão experimental em português para Owlbear Rodeo 2.
-
-## Instalação
-
-Quando o GitHub Pages concluir a publicação, adicione este manifesto ao seu perfil do Owlbear Rodeo:
-
-`https://yagoc1627-bit.github.io/ShadowForge-Dynamic-Lighting/manifest.json`
+Projeto inicial de extensão para Owlbear Rodeo 2, com interface em português.
 
 ## Estado atual
 
-Esta versão é um protótipo técnico. Inclui painel de luzes, portas comuns/secretas, barreiras e configuração inicial de visão. Ainda não é uma implementação completa de iluminação dinâmica.
+Este repositório contém um protótipo técnico, não uma versão final validada.
+
+- Painel com abas para luzes, portas, paredes e visão.
+- Integração inicial com itens Light e Wall do SDK/Dynamic Fog.
+- Metadados de sala para configurações compartilhadas.
+- Controles iniciais de portas e barreiras.
+- `src/sync.js` oferece merge de três vias e gravação serializada por instância, mas ainda não está conectado ao fluxo de `main.ts`.
 
 ## Limitações conhecidas
 
-- Cor e tremulação estão na interface, mas não são renderizadas pelo item Light nativo do SDK.
-- A visão por token ainda não aplica automaticamente o alcance salvo ao sistema de visão do Owlbear.
-- Paredes e portas são cadastradas por coordenadas; desenho direto no mapa ainda não está implementado.
-- A regra de bloqueio de movimento não representa colisão física de tokens.
-- Multiplayer, permissões e build precisam de validação em salas reais.
+- Cor e animação de luzes ainda não estão implementadas no renderizador.
+- A visão por token ainda é armazenada como configuração e precisa de integração completa.
+- Desenho visual de paredes e portas por clique/arraste ainda não foi implementado.
+- Multiplayer e permissões precisam de testes em salas reais.
+- `src/geometry.js` fornece validação isolada de segmentos e conversão de barreiras/portas para especificações de parede; esse módulo ainda não está conectado ao fluxo da interface.
+- Os testes unitários cobrem lógica pura, não a renderização nem o comportamento em salas Owlbear reais.
+
+### Sincronização e confidencialidade
+
+A API Owlbear documenta `room.setMetadata(update)` como merge parcial das chaves de nível superior, não como transação compare-and-swap. ShadowForge atualmente substitui um objeto inteiro `room-data` por gravação; duas instâncias podem, portanto, sobrescrever mudanças concorrentes feitas dentro desse mesmo objeto. O novo `src/sync.js` reduz esse risco rebaseando edições sobre uma leitura recente, mesclando campos/entidades independentes, serializando gravações dentro da instância e verificando a leitura de retorno. Conflitos no mesmo campo são reportados e resolvidos com a proposta local vencendo. Isso não garante durabilidade nem impede uma corrida entre leitura e escrita.
+
+O módulo é independente e não foi integrado em `main.ts`. Na integração, mantenha um snapshot `baseData` do último estado carregado/confirmado; passe `baseData` e o estado proposto para `sync.save`, substitua o estado local pelo resultado e atualize o snapshot. Reavalie autorização imediatamente antes de cada gravação; se jogadores puderem abrir portas comuns, use `isCommonDoorToggleOnly(latest, merged)` na política para permitir somente essa alteração específica, nunca confiar num booleano de interface obsoleto. Trate `verified: false` como falha/concorrência ainda não resolvida e recarregue ou peça nova ação.
+
+Metadados de sala são compartilhados, não privados. O rótulo `secret` não oculta coordenadas nem estado das portas. Verificações de papel feitas pelo JavaScript da extensão são controles de interface/cooperativos, não uma barreira de segurança contra clientes modificados; permissões Owlbear documentadas regulam operações de camadas (FOG/MAP/PROP etc.) e não fornecem ACL por chave de metadata. Não guarde segredos nesse objeto. A documentação também limita metadados da sala a menos de 16 kB.
 
 ## Desenvolvimento
 
@@ -27,9 +36,10 @@ Requer Node.js 20+.
 ```bash
 npm install
 npm run dev
+npm run test
 npm run build
 ```
 
-O GitHub Actions publica automaticamente a pasta `dist` no GitHub Pages após cada envio para `main`.
+O build deve ser publicado em HTTPS e o manifesto `manifest.json` precisa apontar para a aplicação hospedada.
 
-Consulte a documentação oficial do [Owlbear Rodeo SDK](https://docs.owlbear.rodeo/extensions/) antes de ampliar a integração.
+Consulte o código e valide as APIs com a documentação oficial do Owlbear Rodeo antes de usar em uma campanha. Contribuições e testes são bem-vindos.
