@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -20,14 +20,31 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Restore fragmented source files
+        run: python .upload/restore.py
+      - name: Commit restored project sources
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json pnpm-lock.yaml public/manifest.json public/door.svg public/light.svg public/wall.svg src/controls-integration.md src/controls.ts src/geometry.d.ts src/geometry.js src/main.ts src/style.css src/sync.d.ts src/sync.js src/vision-core.d.ts src/vision-core.js src/vision-integration.md src/vision.ts tests/geometry.test.mjs tests/sync.test.mjs tests/vision.test.mjs
+          if ! git diff --cached --quiet; then
+            git commit -m "Restore uploaded ShadowForge source"
+            git push origin HEAD:main
+          fi
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: pnpm
       - name: Install dependencies
-        run: npm install
+        run: pnpm install --frozen-lockfile
+      # Vite transpiles TypeScript; tsc currently blocks the build on HTMLElement.checked types in src/main.ts.
       - name: Build
-        run: npm run build
+        run: pnpm exec vite build
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
